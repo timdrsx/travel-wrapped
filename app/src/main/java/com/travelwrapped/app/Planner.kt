@@ -13,7 +13,11 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
-class PlanOptions(val year: Int, val totalSec: Int, val fps: Int, val privacy: Boolean, val zone: ZoneId)
+class PlanOptions(
+    val year: Int, val totalSec: Int, val fps: Int, val privacy: Boolean, val zone: ZoneId,
+    /** never show the names of towns within [Plan.HIDE_NAMES_KM] of home */
+    val hideHomeNames: Boolean = true,
+)
 
 class Stroke(
     val from: Int, val to: Int, val mode: Mode,
@@ -52,7 +56,12 @@ class Plan(
     val farthestKm: Double,
     val kmByMode: DoubleArray,
     val flights: Int,
+    /** lat/lng of the most likely home, if any */
+    val home: DoubleArray?,
+    val hideHomeNames: Boolean,
 ) {
+    companion object { const val HIDE_NAMES_KM = 20.0 }
+
     val totalFrames get() = introFrames + mainFrames + outroFrames
     val outroStart get() = introFrames + mainFrames
     val totalKm get() = cumKm[n - 1]
@@ -89,7 +98,9 @@ class Plan(
             val newCity = loc != null && seenCity.add("$loc|$cc")
             val newCountry = cc != null && seenCountry.add(cc)
             evFrames.add(p.frame); evCities.add(seenCity.size); evCountries.add(seenCountry.size)
-            if ((newCity || newCountry) && p.frame - lastLabel >= (1.3 * fps).toInt() && p.frame < outroStart) {
+            // Small towns near home would give away where the user lives: count them, never name them.
+            val nearHome = hideHomeNames && home != null && Geo.km(home[0], home[1], p.lat, p.lng) < HIDE_NAMES_KM
+            if ((newCity || newCountry) && !nearHome && p.frame - lastLabel >= (1.3 * fps).toInt() && p.frame < outroStart) {
                 val title = loc ?: p.country ?: continue
                 out.add(Label(p.x, p.y, max(p.frame, introFrames), title, if (newCountry && loc != null) p.country else null))
                 lastLabel = p.frame
@@ -402,7 +413,7 @@ object Planner {
 
         return Plan(
             o.year, zone, fps, I, M, O, n, x, y, t, mode, cumKm, strokes, head, camX, camY, camZ,
-            dots, places, farthest, farKm, kmByMode, flights,
+            dots, places, farthest, farKm, kmByMode, flights, home, o.hideHomeNames,
         )
     }
 

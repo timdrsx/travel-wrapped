@@ -27,6 +27,7 @@ if (saved.title) $('title').value = saved.title;
 if (saved.length) document.querySelector(`input[name=length][value="${saved.length}"]`)?.click();
 if (saved.style != null) document.querySelector(`input[name=style][value="${saved.style}"]`)?.click();
 if (saved.privacy != null) $('privacy').checked = saved.privacy;
+if (saved.hideHomeNames != null) $('hideHomeNames').checked = saved.hideHomeNames;
 
 // ------------------------------------------------------------------ import
 
@@ -80,8 +81,9 @@ async function generate() {
   const totalSec = +document.querySelector('input[name=length]:checked').value;
   const styleIdx = +document.querySelector('input[name=style]:checked').value;
   const privacy = $('privacy').checked;
+  const hideHomeNames = $('hideHomeNames').checked;
   const title = $('title').value.trim() || 'My year in motion';
-  localStorage.setItem('tw-options', JSON.stringify({ title, length: totalSec, style: styleIdx, privacy }));
+  localStorage.setItem('tw-options', JSON.stringify({ title, length: totalSec, style: styleIdx, privacy, hideHomeNames }));
   const style = STYLES[styleIdx];
 
   busy = true; cancelled = false;
@@ -97,7 +99,7 @@ async function generate() {
   try {
     stage('Preparing your route…', 0);
     await frameYield();
-    const plan = buildPlan(data, { year, totalSec, fps: FPS, privacy });
+    const plan = buildPlan(data, { year, totalSec, fps: FPS, privacy, hideHomeNames });
     check();
 
     stage('Finding the cities…', 0);

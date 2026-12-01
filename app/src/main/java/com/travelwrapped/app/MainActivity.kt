@@ -51,6 +51,7 @@ class MainActivity : Activity() {
     private lateinit var durationGroup: RadioGroup
     private lateinit var styleGroup: RadioGroup
     private lateinit var privacy: CheckBox
+    private lateinit var hideHomeNames: CheckBox
     private lateinit var generateBtn: Button
     private lateinit var progressCard: LinearLayout
     private lateinit var stage: TextView
@@ -180,6 +181,14 @@ class MainActivity : Activity() {
             setPadding(0, dp(4), 0, 0)
         }
         optionsCard.addView(privacy.apply { (layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(10) })
+        hideHomeNames = CheckBox(this).apply {
+            text = "Hide the names of towns near my home"; setTextColor(0xFFB7C0CF.toInt()); isChecked = prefs.getBoolean("hideHomeNames", true)
+        }
+        optionsCard.addView(hideHomeNames)
+        optionsCard.addView(TextView(this).apply {
+            text = "Towns within 20 km of your home are still counted, but their names never appear in the video. The “Night + names” map style shows every town name, so prefer “Night” or “Satellite” if you live in a small place."
+            textSize = 12f; setTextColor(0xFF6E7A8E.toInt()); setLineSpacing(0f, 1.1f); setPadding(dp(32), 0, 0, 0)
+        })
         generateBtn = primary("Create video").apply { setOnClickListener { if (generator == null) generate() else cancel() } }
         optionsCard.addView(generateBtn)
         root.addView(optionsCard)
@@ -287,9 +296,10 @@ class MainActivity : Activity() {
     ) {
         val d = data ?: return
         val title = titleEdit.text.toString().trim().ifEmpty { "My year in motion" }
-        prefs.edit().putString("title_en", title).putInt("duration", sec).putInt("style", styleIdx).putBoolean("privacy", privacy.isChecked).apply()
+        prefs.edit().putString("title_en", title).putInt("duration", sec).putInt("style", styleIdx).putBoolean("privacy", privacy.isChecked)
+            .putBoolean("hideHomeNames", hideHomeNames.isChecked).apply()
 
-        val g = Generator(applicationContext, d, PlanOptions(year, sec, 30, privacy.isChecked, zone), MapStyle.ALL[styleIdx], title,
+        val g = Generator(applicationContext, d, PlanOptions(year, sec, 30, privacy.isChecked, zone, hideHomeNames.isChecked), MapStyle.ALL[styleIdx], title,
             object : Generator.Listener {
                 private var last = 0L
                 override fun onStage(text: String, progress: Float) {

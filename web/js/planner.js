@@ -3,6 +3,8 @@
 import * as G from './geo.js';
 
 const GAP_MS = 30 * 60000;
+/** Towns this close to home are counted but never named (small villages would reveal the address). */
+export const HIDE_NAMES_KM = 20;
 export const LOD_Z = [0, 2, 4, 6, 8, 10, 12];
 export function lodLevel(z) {
   let k = 0;
@@ -289,7 +291,7 @@ export function buildPlan(data, o) {
   return {
     year: o.year, fps, introFrames: I, mainFrames: M, outroFrames: O, totalFrames: F, outroStart: I + M,
     n, x, y, t, mode, cumKm, strokes, head, camX, camY, camZ, dots, places, farthest, farthestKm, kmByMode, flights,
-    totalKm: cumKm[n - 1],
+    totalKm: cumKm[n - 1], home, hideHomeNames: o.hideHomeNames !== false,
     modesUsed: G.MODES.map((_, i) => i).filter((i) => kmByMode[i] > 0.5),
     labels: [], citiesAt: new Int32Array(F), countriesAt: new Int32Array(F), hasGeo: false, cities: 0, countries: 0,
     hx, hy,
@@ -314,7 +316,8 @@ export function finalizePlaces(plan) {
     const newCountry = cc != null && !seenCountry.has(cc);
     if (newCountry) seenCountry.add(cc);
     ev.push([p.frame, seenCity.size, seenCountry.size]);
-    if ((newCity || newCountry) && p.frame - lastLabel >= Math.floor(1.3 * plan.fps) && p.frame < plan.outroStart) {
+    const nearHome = plan.hideHomeNames && plan.home && G.km(plan.home[0], plan.home[1], p.lat, p.lng) < HIDE_NAMES_KM;
+    if ((newCity || newCountry) && !nearHome && p.frame - lastLabel >= Math.floor(1.3 * plan.fps) && p.frame < plan.outroStart) {
       const title = loc ?? p.country;
       if (!title) continue;
       labels.push({ x: p.x, y: p.y, frame: Math.max(p.frame, plan.introFrames), title, subtitle: newCountry && loc ? p.country : null });
