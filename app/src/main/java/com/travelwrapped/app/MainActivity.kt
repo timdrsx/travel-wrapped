@@ -202,6 +202,15 @@ class MainActivity : Activity() {
         resultRow.addView(secondary("Share").apply { setOnClickListener { share() } })
         progressCard.addView(resultRow)
         root.addView(progressCard)
+
+        root.addView(TextView(this).apply {
+            text = "Travel Wrapped ${packageManager.getPackageInfo(packageName, 0).versionName} · © 2026 timdrsx\ngithub.com/timdrsx"
+            textSize = 12f; setTextColor(0xFF5E6A7E.toInt()); gravity = Gravity.CENTER
+            setLineSpacing(0f, 1.2f); setPadding(0, dp(24), 0, dp(8))
+            setOnClickListener {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/timdrsx"))) }
+            }
+        })
         return scroll
     }
 

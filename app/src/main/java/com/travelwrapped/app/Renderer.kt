@@ -312,7 +312,7 @@ class Renderer(
         }
         txt.textAlign = Paint.Align.CENTER
         txt.typeface = medium; txt.textSize = 17f; txt.letterSpacing = 0.05f; txt.alpha = (al * 0.4f).toInt()
-        c.drawText(style.attribution, W / 2f, 1668f, txt)
+        c.drawText("$CREDIT  ·  ${style.attribution}", W / 2f, 1668f, txt)
         txt.alpha = 255; txt.letterSpacing = 0f
     }
 
@@ -425,7 +425,20 @@ class Renderer(
             txt.textAlign = Paint.Align.RIGHT; txt.typeface = bold
             c.drawText("${nf.format(plan.kmByMode[m.ordinal].toLong())} km", W - 120f, y + 9f, txt)
         }
-        txt.textAlign = Paint.Align.CENTER; txt.alpha = 255; txt.letterSpacing = 0f
+        txt.textAlign = Paint.Align.CENTER
+        // credits under the recap card (the HUD line has faded out by now)
+        val ca = appear(5 + modes.size)
+        if (ca > 0f) {
+            txt.typeface = medium; txt.textSize = 22f; txt.letterSpacing = 0.12f; txt.alpha = (ca * 150).toInt()
+            c.drawText(CREDIT.uppercase(Locale.ENGLISH), W / 2f, 1690f, txt)
+            txt.textSize = 16f; txt.letterSpacing = 0.05f; txt.alpha = (ca * 90).toInt()
+            c.drawText(style.attribution, W / 2f, 1720f, txt)
+        }
+        txt.alpha = 255; txt.letterSpacing = 0f
+    }
+
+    companion object {
+        const val CREDIT = "Travel Wrapped by @timdrsx"
     }
 
     // ---------------------------------------------------------------- utils

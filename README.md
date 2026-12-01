@@ -86,6 +86,8 @@ No third-party libraries: only the Android SDK.
 
 ## Credits
 
+Made by [timdrsx](https://github.com/timdrsx). Every video carries a small *Travel Wrapped by @timdrsx* credit.
+
 Map data: basemaps and imagery © Esri and its data providers (HERE, Garmin, Maxar, Earthstar Geographics), © OpenStreetMap contributors. Attribution is drawn into every video.
 
 Not affiliated with Google or Spotify.
