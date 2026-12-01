@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Travel Wrapped · your year of travel as a video</title>
+  <meta name="description" content="Turn your Google Maps Timeline export into a vertical video of your year of travel, ready for Stories and Reels. Runs entirely in your browser.">
+  <meta name="theme-color" content="#0B0E14">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1><span class="brand">Travel Wrapped</span></h1>
+      <p class="lead">Your year of travel as a video for Stories and Reels. Everything happens in your browser: your trips are never uploaded.</p>
+    </header>
+
+    <p id="unsupported" class="warn" hidden>This browser can't create videos. Please use a recent version of Chrome or Edge on a computer.</p>
+
+    <section class="card" id="step-data">
+      <h2>1 · Your data</h2>
+      <details>
+        <summary>How do I get my Timeline file?</summary>
+        <ul>
+          <li><b>iPhone:</b> in the Google Maps app, open your Timeline settings and choose <i>Export Timeline data</i>. Then send the file to this computer (AirDrop, email, iCloud Drive…).</li>
+          <li><b>Android:</b> Settings → Location → Location services → Timeline → <i>Export Timeline data</i>.</li>
+          <li>Older Google Takeout exports (<code>Records.json</code>, Semantic Location History) also work.</li>
+        </ul>
+      </details>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".json,application/json">
+        <span class="drop-title">Drop your Timeline file here</span>
+        <span class="drop-sub">or click to choose it (.json)</span>
+      </label>
+      <button type="button" class="link" id="demo">No file at hand? Try it with a fictional year</button>
+      <p id="status" class="status" hidden></p>
+    </section>
+
+    <section class="card" id="step-options" hidden>
+      <h2>2 · Your video</h2>
+      <div class="grid">
+        <label>Year<select id="year"></select></label>
+        <label>Title<input id="title" maxlength="40" value="My year in motion"></label>
+      </div>
+      <fieldset>
+        <legend>Length</legend>
+        <div class="chips" id="length">
+          <label><input type="radio" name="length" value="15"><span>15 s</span></label>
+          <label><input type="radio" name="length" value="30" checked><span>30 s</span></label>
+          <label><input type="radio" name="length" value="45"><span>45 s</span></label>
+          <label><input type="radio" name="length" value="60"><span>60 s</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Map style</legend>
+        <div class="chips" id="style"></div>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="privacy" checked> Don't zoom in close on my home</label>
+      <button type="button" class="primary" id="create">Create video</button>
+    </section>
+
+    <section class="card" id="step-render" hidden>
+      <h2>3 · Rendering</h2>
+      <p id="stage" class="stage"></p>
+      <progress id="progress" max="1000" value="0"></progress>
+      <div class="preview-wrap">
+        <canvas id="preview" width="360" height="640"></canvas>
+        <video id="result" controls playsinline hidden></video>
+      </div>
+      <div class="actions" id="actions" hidden>
+        <a class="button primary" id="download" download>Download video</a>
+        <button type="button" class="button" id="share" hidden>Share</button>
+      </div>
+      <p class="hint" id="hint" hidden>On iPhone: send the video to your phone (AirDrop, Photos, iCloud), then post it from Instagram or TikTok and add music there.</p>
+    </section>
+
+    <footer>
+      <p>Travel Wrapped · © 2026 <a href="https://github.com/timdrsx">timdrsx</a> · <a href="https://github.com/timdrsx/travel-wrapped">Source code</a> · <a href="https://github.com/timdrsx/travel-wrapped/releases/latest">Android app</a></p>
+      <p class="small">Map tiles © Esri and its data providers, © OpenStreetMap contributors. City names from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Only map tiles are downloaded while you create a video. Not affiliated with Google or Spotify.</p>
+    </footer>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

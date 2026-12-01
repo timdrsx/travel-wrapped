@@ -11,7 +11,22 @@ Turn your Google Maps Timeline into a vertical video of your year of travel, rea
 - A recap at the end: total distance, times around the Earth, farthest place from home, flights, distance per mode of travel
 - 1080×1920 at 30 fps, 15 to 60 seconds, saved to your gallery with a one-tap share button
 
-## Install
+Two versions, same video:
+
+| | |
+|---|---|
+| **Web** (any phone, on a computer) | **https://timdrsx.github.io/travel-wrapped/** - nothing to install, runs in Chrome or Edge |
+| **Android app** | APK on the [Releases](../../releases/latest) page |
+
+## Web version (iPhone users)
+
+1. Export your Timeline from the Google Maps app on your phone (see below) and send the file to your computer.
+2. Open **https://timdrsx.github.io/travel-wrapped/**, drop the file, pick your options and click **Create video**.
+3. Download the MP4 and send it back to your phone to post it.
+
+Everything runs in your browser: the file is never uploaded. City names come from a city list bundled with the page, so the places you visited are not sent anywhere either. Only map tiles are downloaded. Works best in a recent Chrome or Edge on a computer.
+
+## Install the Android app
 
 1. Download the latest `TravelWrapped-vX.Y.Z.apk` from the [Releases](../../releases) page.
 2. Open it on your phone and allow installs from that source when Android asks.
@@ -25,7 +40,7 @@ Requires Android 10 or later.
 Google now keeps Timeline data on your phone only, so the app reads the file you export:
 
 - **Android**: Settings → Location → Location services → Timeline → *Export Timeline data*
-- **iPhone**: export it from the Timeline settings in the Google Maps app, then move the file to your Android phone (the iOS format is supported too)
+- **iPhone**: export it from the Timeline settings in the Google Maps app, then use the web version on a computer (the iOS format is supported)
 
 In the app: **Import Timeline.json** → pick the year → **Create video**. You can also share the file to the app straight from your file manager.
 
@@ -82,13 +97,23 @@ Bump `versionCode` and `versionName` in `app/build.gradle.kts` before tagging, o
 | `VideoEncoder.kt` | Encodes to H.264 through an EGL surface, so every frame gets an exact timestamp |
 | `Generator.kt` | Runs everything in order and saves the video to the gallery |
 
-No third-party libraries: only the Android SDK.
+The Android app uses no third-party libraries, only the Android SDK.
+
+The web version in `web/` is a direct port to plain JavaScript modules with no build step: `parser.js`, `planner.js`, `renderer.js` (Canvas 2D), `tiles.js`, `geocode.js` (offline lookup in `data/cities.tsv`) and `encoder.js` (WebCodecs H.264 + [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), MIT, vendored in `js/vendor/`). Pushing to `main` deploys it to GitHub Pages through `.github/workflows/pages.yml`. To run it locally:
+
+```sh
+python -m http.server 4317 --directory web     # then open http://localhost:4317/?demo=1
+```
+
+`web/data/cities.tsv` is generated from GeoNames with `tools/build_cities.py`, and `web/demo/demo-timeline.json` with `tools/fake_timeline.py`.
 
 ## Credits
 
 Made by [timdrsx](https://github.com/timdrsx). Every video carries a small *Travel Wrapped by @timdrsx* credit.
 
 Map data: basemaps and imagery © Esri and its data providers (HERE, Garmin, Maxar, Earthstar Geographics), © OpenStreetMap contributors. Attribution is drawn into every video.
+
+City names in the web version: [GeoNames](https://www.geonames.org/) (CC BY 4.0). MP4 muxing: [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) by Vanilagy (MIT).
 
 Not affiliated with Google or Spotify.
 
