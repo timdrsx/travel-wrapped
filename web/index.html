@@ -6,14 +6,41 @@
   <title>Travel Wrapped · your year of travel as a video</title>
   <meta name="description" content="Turn your Google Maps Timeline export into a vertical video of your year of travel, ready for Stories and Reels. Runs entirely in your browser.">
   <meta name="theme-color" content="#0B0E14">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Travel Wrapped · your year of travel as a video">
+  <meta property="og:description" content="Turn your Google Maps Timeline export into a vertical video of your year of travel, ready for Stories and Reels. Runs entirely in your browser.">
+  <meta property="og:url" content="https://timdrsx.github.io/travel-wrapped/">
+  <meta property="og:image" content="https://timdrsx.github.io/travel-wrapped/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Travel Wrapped · your year of travel as a video">
+  <meta name="twitter:description" content="Turn your Google Maps Timeline export into a vertical video of your year of travel, ready for Stories and Reels. Runs entirely in your browser.">
+  <meta name="twitter:image" content="https://timdrsx.github.io/travel-wrapped/og.png">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main>
-    <header>
-      <h1><span class="brand">Travel Wrapped</span></h1>
-      <p class="lead">Your year of travel as a video for Stories and Reels. Everything happens in your browser: your trips are never uploaded.</p>
+    <header class="hero">
+      <div class="hero-copy">
+        <h1><span class="brand">Travel Wrapped</span></h1>
+        <p class="lead">Your year of travel as a video for Stories and Reels. Everything happens in your browser: your trips are never uploaded.</p>
+        <ul class="hero-pills" aria-label="Highlights">
+          <li>100% local &amp; private</li>
+          <li>9:16 MP4</li>
+          <li>No account needed</li>
+        </ul>
+        <p id="android-hint" class="android-hint" hidden>
+          On Android? <a href="https://github.com/timdrsx/travel-wrapped/releases/latest">Get the Android app (APK) →</a>
+        </p>
+      </div>
+      <div class="hero-media">
+        <div class="phone-frame">
+          <div id="hero-preview" class="hero-preview-screen"></div>
+        </div>
+        <span class="hero-caption">Sample year · 9:16</span>
+      </div>
     </header>
 
     <p id="unsupported" class="warn" hidden>This browser can't create videos. Please use a recent version of Chrome or Edge on a computer.</p>
@@ -29,9 +56,9 @@
         </ul>
       </details>
       <label class="drop" id="drop">
-        <input type="file" id="file" accept=".json,application/json">
-        <span class="drop-title">Drop your Timeline file here</span>
-        <span class="drop-sub">or click to choose it (.json)</span>
+        <input type="file" id="file" accept=".json,application/json" multiple>
+        <span class="drop-title">Drop your Timeline file(s) here</span>
+        <span class="drop-sub">or click to choose (.json — multiple monthly files supported)</span>
       </label>
       <button type="button" class="link" id="demo">No file at hand? Try it with a fictional year</button>
       <p id="status" class="status" hidden></p>
@@ -43,6 +70,7 @@
         <label>Year<select id="year"></select></label>
         <label>Title<input id="title" maxlength="40" value="My year in motion"></label>
       </div>
+      <div id="year-summary" class="year-summary" aria-live="polite" hidden></div>
       <fieldset>
         <legend>Length</legend>
         <div class="chips" id="length">
@@ -54,7 +82,7 @@
       </fieldset>
       <fieldset>
         <legend>Map style</legend>
-        <div class="chips" id="style"></div>
+        <div class="style-cards" id="style"></div>
       </fieldset>
       <label class="check"><input type="checkbox" id="privacy" checked> Don't zoom in close on my home</label>
       <label class="check"><input type="checkbox" id="hideHomeNames" checked> Hide the names of towns near my home</label>
@@ -65,7 +93,11 @@
     <section class="card" id="step-render" hidden>
       <h2>3 · Rendering</h2>
       <p id="stage" class="stage"></p>
-      <progress id="progress" max="1000" value="0"></progress>
+      <div class="render-bar">
+        <progress id="progress" max="1000" value="0"></progress>
+        <button type="button" class="cancel-btn" id="cancel" hidden>Cancel</button>
+      </div>
+      <p id="render-warn" class="warn-soft" hidden></p>
       <div class="preview-wrap">
         <canvas id="preview" width="360" height="640"></canvas>
         <video id="result" controls playsinline hidden></video>

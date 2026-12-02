@@ -1,6 +1,6 @@
 // Reads Google location exports: Android on-device Timeline, iOS Timeline,
 // legacy Takeout Records.json and Semantic Location History.
-import { modeOf } from './geo.js';
+import { modeOf, km, FLIGHT } from './geo.js';
 
 const NUM = /-?\d+(?:\.\d+)?/g;
 
@@ -132,4 +132,88 @@ export function yearCounts(d) {
   d.activities.forEach((a) => add(a.start));
   d.visits.forEach((v) => add(v.start));
   return [...m.entries()].sort((a, b) => b[0] - a[0]);
+}
+
+/** Merges an array of parsed timeline objects into one combined timeline. */
+export function mergeTimelines(list) {
+  const pt = [], plat = [], plng = [], activities = [], visits = [];
+  if (!Array.isArray(list)) return { pt, plat, plng, activities, visits };
+  for (const d of list) {
+    if (!d) continue;
+    const n = d.pt?.length ?? 0;
+    for (let i = 0; i < n; i++) {
+      pt.push(d.pt[i]);
+      plat.push(d.plat[i]);
+      plng.push(d.plng[i]);
+    }
+    if (d.activities) for (let i = 0; i < d.activities.length; i++) activities.push(d.activities[i]);
+    if (d.visits) for (let i = 0; i < d.visits.length; i++) visits.push(d.visits[i]);
+  }
+  return { pt, plat, plng, activities, visits };
+}
+
+/** Fast approximate summary of a single year without running the camera planner. */
+export function yearSummary(data, year) {
+  if (!data) return { year, points: 0, trips: 0, visits: 0, flights: 0, km: 0, months: 0 };
+  const yStart = new Date(year, 0, 1).getTime();
+  const yEnd = new Date(year + 1, 0, 1).getTime();
+  let monthMask = 0;
+  const markMonth = (t) => { if (monthMask !== 0xfff) monthMask |= 1 << new Date(t).getMonth(); };
+
+  let trips = 0, flights = 0, actKm = 0;
+  for (let i = 0; i < data.activities.length; i++) {
+    const a = data.activities[i];
+    if (a.start < yStart || a.start >= yEnd) continue;
+    trips++;
+    markMonth(a.start);
+    const dKm = a.distM > 0 ? a.distM / 1000 : km(a.sLat, a.sLng, a.eLat, a.eLng);
+    actKm += dKm;
+    const dtH = (a.end - a.start) / 3600000;
+    if (a.mode === FLIGHT || (dKm > 150 && dtH > 0 && dKm / dtH > 200)) flights++;
+  }
+
+  let visits = 0;
+  for (let i = 0; i < data.visits.length; i++) {
+    const v = data.visits[i];
+    if (v.start < yStart || v.start >= yEnd) continue;
+    visits++;
+    markMonth(v.start);
+  }
+
+  let points = 0;
+  const needPtFallback = trips === 0 || actKm === 0;
+  const ptIdx = needPtFallback ? [] : null;
+  let sorted = true, prevT = -Infinity;
+  for (let i = 0; i < data.pt.length; i++) {
+    const t = data.pt[i];
+    if (t < yStart || t >= yEnd) continue;
+    points++;
+    markMonth(t);
+    if (ptIdx) {
+      if (t < prevT) sorted = false;
+      prevT = t;
+      ptIdx.push(i);
+    }
+  }
+
+  let totalKm = actKm;
+  if (ptIdx && ptIdx.length > 1) {
+    if (!sorted) ptIdx.sort((a, b) => data.pt[a] - data.pt[b]);
+    let ptKm = 0;
+    for (let i = 1; i < ptIdx.length; i++) {
+      const p = ptIdx[i - 1], c = ptIdx[i];
+      const dtH = (data.pt[c] - data.pt[p]) / 3600000;
+      if (dtH <= 0) continue;
+      const dKm = km(data.plat[p], data.plng[p], data.plat[c], data.plng[c]);
+      const speed = dKm / dtH;
+      if (trips === 0 && dKm > 150 && speed > 200) flights++;
+      if (dKm > 0.02 && speed <= 1200) ptKm += dKm;
+    }
+    totalKm = ptKm;
+  }
+
+  let months = 0;
+  for (let m = monthMask; m; m &= m - 1) months++;
+
+  return { year, points, trips, visits, flights, km: Math.round(totalKm), months };
 }

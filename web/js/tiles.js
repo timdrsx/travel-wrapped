@@ -45,12 +45,20 @@ export class TileStore {
     return this.layer.url.replace('{z}', z).replace('{x}', x).replace('{y}', y);
   }
 
-  /** Downloads missing tiles; progress(done, total). Returns the number of failures. */
+  /** Downloads missing tiles; progress(done, total). Returns download stats. */
   async download(keys, progress, cancelled) {
-    const todo = [...keys].filter((k) => !this.blobs.has(k));
+    const all = [...keys];
+    const total = all.length;
+    const todo = all.filter((k) => !this.blobs.has(k));
+    const alreadyCached = total - todo.length;
+    if (todo.length === 0) {
+      progress?.(total, total);
+      return { failed: 0, cached: alreadyCached, downloaded: 0, total };
+    }
+    if (alreadyCached > 0) progress?.(alreadyCached, total);
     let done = 0, failed = 0, next = 0;
     const worker = async () => {
-      while (next < todo.length && !cancelled()) {
+      while (next < todo.length && !cancelled?.()) {
         const k = todo[next++];
         let ok = false;
         for (let attempt = 0; attempt < 3 && !ok; attempt++) {
@@ -63,11 +71,11 @@ export class TileStore {
         }
         if (!ok) failed++;
         done++;
-        if (done % 8 === 0 || done === todo.length) progress(done, todo.length);
+        if (done % 8 === 0 || done === todo.length) progress?.(alreadyCached + done, total);
       }
     };
     await Promise.all(Array.from({ length: 8 }, worker));
-    return failed;
+    return { failed, cached: alreadyCached, downloaded: done - failed, total };
   }
 
   /** Makes sure the given tiles (or a parent fallback) are decoded before a frame is drawn. */
@@ -98,4 +106,16 @@ export class TileStore {
   }
 
   get(z, x, y) { return this.images.get(tileKey(z, x, y)) ?? null; }
+}
+
+const tileStores = new Map();
+
+/** Returns a session-cached TileStore keyed by layer.id. */
+export function getTileStore(layer) {
+  let store = tileStores.get(layer.id);
+  if (!store) {
+    store = new TileStore(layer);
+    tileStores.set(layer.id, store);
+  }
+  return store;
 }
